@@ -17,7 +17,7 @@ const app=express();
 app.disable('x-powered-by');app.set('trust proxy',Number(process.env.TRUST_PROXY||0));
 app.use(helmet({contentSecurityPolicy:{directives:{defaultSrc:["'self'"],scriptSrc:["'self'"],styleSrc:["'self'"],imgSrc:["'self'","data:"],connectSrc:["'self'"],objectSrc:["'none'"],baseUri:["'self'"],frameAncestors:["'none'"]}}}));
 app.use(express.json({limit:'2mb'}));
-const initial=()=>({students:[],plans:[{id:'p1',name:'Oylik',price:350000,months:1},{id:'p2',name:'12 mashg‘ulot',price:400000,months:2,visits:12}],memberships:[],payments:[],attendance:[]});
+const initial=()=>({groups:[],students:[],plans:[{id:'p1',name:'Oylik',price:350000,months:1},{id:'p2',name:'12 mashg‘ulot',price:400000,months:2,visits:12}],memberships:[],payments:[],attendance:[]});
 export function validateState(s){
  if(!s||typeof s!=='object'||Array.isArray(s))return false;
  const keys=['students','plans','memberships','payments','attendance'];
@@ -26,12 +26,19 @@ export function validateState(s){
  const ids = new Set(s.students.map(x=>x.id)),planIds=new Set(s.plans.map(x=>x.id));
  const str=(v,n=500)=>typeof v==='string'&&v.length<=n;
  const money=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=1e12;
- const date=v=>str(v,10)&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v));
+ const date=v=>str(v,10)&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
  if(!s.students.every(x=>str(x.name,180)&&x.name.trim()&&str(x.phone??'',80)&&str(x.group??'',120)&&str(x.note??'',2000)))return false;
+ if(s.groups!==undefined){
+  if(!Array.isArray(s.groups)||s.groups.length>20000||!s.groups.every(g=>str(g,120)&&g.trim()&&g===g.trim().replace(/\s+/g,' ')))return false;
+  const groupKey=g=>g.toLocaleLowerCase('uz');
+  if(new Set(s.groups.map(groupKey)).size!==s.groups.length)return false;
+  if(!s.students.every(x=>!x.group||s.groups.includes(x.group)))return false;
+ }
  if(!s.plans.every(x=>str(x.name,180)&&x.name.trim()&&money(x.price)&&Number.isInteger(x.months)&&x.months>=1&&x.months<=120&&Number.isInteger(x.visits??0)&&(x.visits??0)>=0))return false;
- if(!s.memberships.every(x=>ids.has(x.studentId)&&planIds.has(x.planId)&&date(x.start)&&date(x.end)&&money(x.price)))return false;
+ if(!s.memberships.every(x=>ids.has(x.studentId)&&planIds.has(x.planId)&&date(x.start)&&date(x.end)&&x.start<=x.end&&money(x.price)&&Number.isInteger(x.visits??0)&&(x.visits??0)>=0))return false;
  if(!s.payments.every(x=>ids.has(x.studentId)&&date(x.day)&&money(x.amount)&&x.amount>0&&['Naqd','Karta','O‘tkazma'].includes(x.method)))return false;
  if(!s.attendance.every(x=>ids.has(x.studentId)&&date(x.day)&&['Keldi','Kelmadi'].includes(x.status)))return false;
+ if(new Set(s.attendance.map(x=>JSON.stringify([x.studentId,x.day]))).size!==s.attendance.length)return false;
  return keys.every(k=>new Set(s[k].map(x=>x.id)).size===s[k].length);
 }
 const safeEqual=(a,b)=>{const ha=createHash('sha256').update(String(a)).digest(),hb=createHash('sha256').update(String(b)).digest();return timingSafeEqual(ha,hb)};
@@ -83,11 +90,12 @@ app.get('/api/backup',auth,async(_req,res,next)=>{try{const r=await pool.query('
 app.get('/api/health',async(_req,res)=>{try{await pool.query('SELECT 1');res.json({ok:true})}catch{res.status(503).json({ok:false})}});
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 for(const name of ['app.js','style.css'])app.get('/'+name,(_req,res)=>res.sendFile(path.join(root,name)));
+app.get('/assets/asian-wolves.png',(_req,res)=>res.sendFile(path.join(root,'assets','asian-wolves.png')));
 app.get('/favicon.ico',(_req,res)=>res.status(204).end());
 app.get('/',(_req,res)=>res.sendFile(path.join(root,'index.html')));
 app.use('/api',(_req,res)=>res.status(404).json({error:'Not found'}));
-app.use((err,_req,res,_next)=>{console.error(err);res.status(500).json({error:'Server xatosi'})});
+app.use((err,_req,res,_next)=>{if(err.type==='entity.parse.failed')return res.status(400).json({error:'JSON formati noto‘g‘ri'});if(err.type==='entity.too.large')return res.status(413).json({error:'Ma’lumot hajmi juda katta'});console.error(err);res.status(500).json({error:'Server xatosi'})});
 if(process.env.NODE_ENV!=='test'){
- setup().then(()=>app.listen(Number(process.env.PORT||3000),'0.0.0.0',()=>console.log('USTOZ MMA running on port '+(process.env.PORT||3000)))).catch(err=>{console.error('Database initialization failed',err);process.exit(1)});
+ setup().then(()=>app.listen(Number(process.env.PORT||3000),'0.0.0.0',()=>console.log('ASIAN WOLVES running on port '+(process.env.PORT||3000)))).catch(err=>{console.error('Database initialization failed',err);process.exit(1)});
 }
 export {app,setup,pool};
