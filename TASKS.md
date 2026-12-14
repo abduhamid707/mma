@@ -128,11 +128,23 @@ Yakuniy check: npm run check PASS; npm test12/12 PASS; npm audit0; 7 sahifa x5 v
 Qolgan ish: Renderga backend/panel deploy qilish alohida keyingi bosqich. Neon skills/MCP user darajasida o‘rnatilgan, Codex restartdan keyin runtime server yuklanadi. Bloker yoq.
 
 # Joriy ish: Render plugin orqali deploy
-- [ ] Render auth/workspace va mavjud servislarni tekshirish.
-- [ ] Tayyor kodni Git remote ga maxfiy fayllarsiz commit/push qilish.
-- [ ] Free web service Frankfurt, npm ci/npm start, Neon env va health path bilan yaratish.
-- [ ] Deploy live holatgacha kuzatish, jonli HTTPS login/panel smoke testi.
+- [x] Render auth/workspace va mavjud servislarni tekshirish.
+- [x] Tayyor kodni Git remote ga maxfiy fayllarsiz commit/push qilish.
+- [x] Free web service Frankfurt, npm ci/npm start, Neon env va health path bilan yaratish.
+- [x] Deploy live holatgacha kuzatildi, jonli HTTPS login/panel smoke testi PASS.
 Manba: Render render-deploy/render-cli skilllari. Bir web service, mavjud Neon production DB; yangi DB yaratilmaydi. User deployga ruxsat berdi. Remote github.com/abduhamid707/mma, branch feat/ustoz-mma-crm-mvp.
 Keyingi qadam: Render dostup/auth va workspace; joriy repo diff/secret tekshiruvi.
 
 Render tayyorlov: CLI2.43.0 lokal o‘rnatildi; Render MCPtools chatda yoq, plugin skill bo‘yicha CLI fallback ishlatilmoqda. Browser device authorization ochildi, foydalanuvchi tasdig‘i kutilmoqda. App metadata/test12/12 va secret scan PASS. Deploy config: bitta free node web_service, Frankfurt, npm ci + check/test, npm start, health /api/health, production+TRUST_PROXY1+Node22, mavjud Neon URL. .env/.neon gitga kiritilmaydi. Keyingi qadam: kodni feature branchga commit/push; authdan keyin workspace va services discovery.
+
+Render workspace user tomonidan tasdiqlandi: tea-cspuda1u0jms7384loo0. Commit6a020e7 origin feat/ustoz-mma-crm-mvp branchga push qilindi. Servis srv-dcfo2k3l550s739r19og / asian-wolves-crm yaratildi: Free,Frankfurt,Node22,build npm ci && npm run check && npm test,start npm start,health /api/health. URL https://asian-wolves-crm.onrender.com . Environment keys DATABASE_URL,ADMIN_USERNAME,ADMIN_PASSWORD,SESSION_SECRET(new random),NODE_ENV=production,TRUST_PROXY=1,NODE_VERSION=22 yuborildi. Secret values logga chiqarilmadi. Auto-deploy off (hozirgi branchdan manual deploy). Boshqa 35 servis ozgartirilmadi. Keyingi qadam: exact deploy ID/status kuzatish, keyin live HTTPS API/UI login/logout smoke.
+
+Render deploy yakunlandi (2026-12-14):
+- Workspace: Abduhamid Botirov's Workspace (tea-cspuda1u0jms7384loo0), user tasdiqlagan.
+- Service srv-dcfo2k3l550s739r19og; URL https://asian-wolves-crm.onrender.com ; Dashboard https://dashboard.render.com/web/srv-dcfo2k3l550s739r19og . Free,Frankfurt,Node22.
+- Exact deploy dep-dcfo2l3l550s739r1dp0: LIVE; deployed commit6a020e72a95036b3c2b0ddc74fc9c05ee96a2f4b. Build ichida12/12 test PASS.
+- Jonli smoke: health/HTML/JS/CSS/logo HTTP200; private state401; browser login200, Secure+HttpOnly+SameSite Strict cookie; state51 student,5group,81payment,891attendance; 7page x2viewport14 layoutPASS; group filter, Nov2026sum va CSV PASS; logout session invalidation401; JS runtime error0.
+- Mavjud Neon production data saqlandi, testda yangi student/tolov yozilmadi. Lokal server ham ishlab turibdi. Boshqa Render servislariga tegilmadi.
+- Auto-deploy OFF: keyingi source deploy manual qilinadi. Free rejim 15min faolsizlikdan keyin uxlaydi, birinchi ochilish taxminan1min.
+- Ushbu TASKS holat qaydi keyingi docs commit bilan push qilinadi; runtime deploy allaqachon yuqoridagi commitdan tekshirilgan.
+Qolgan ish/tosiq: yoq. Keyingi qadam: foydalanuvchi jonli URLda panelni koradi.
